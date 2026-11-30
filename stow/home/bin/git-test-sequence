@@ -42,7 +42,7 @@ already_passed() {
 passed_on() {
     obdata=${ref_name}-$t-$1
     echo $obdata | git hash-object -w --stdin > /dev/null
-    echo "Passed: $1."
+    git log --pretty="format:Passed %H (%s)%n" -n 1 $2
 }
 
 broke_on() {
@@ -53,7 +53,7 @@ broke_on() {
 
 new_test() {
     echo "Testing $2"
-    git reset --hard $v && eval "$2" && passed_on $1 || broke_on $v
+    git reset --hard $v && eval "$2" && passed_on $1 $v || broke_on $v
     status=$?
     if test -n "$run_once"; then
         cleanup
