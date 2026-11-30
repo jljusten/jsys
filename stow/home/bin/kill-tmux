@@ -7,7 +7,10 @@ import argparse
 import psutil
 
 def is_tmux(p):
-    return all((s in p.cmdline() for s in ('ssh', 'tmux')))
+    try:
+        return all((s in p.cmdline() for s in ('ssh', 'tmux')))
+    except Exception:
+        return False
 
 def target_host(p):
     for s in reversed(p.cmdline()):
