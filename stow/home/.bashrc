@@ -101,3 +101,39 @@ cd ${PWD/$HOME\/2nd-home/$HOME}
 
 export GPG_TTY=$(tty)
 export DEBSIGN_KEYID=C27485217414C9DF02316C2E37F99F68CAF992EB
+
+mesa_change_directory() {
+    if [ $# -gt 1 ]; then
+        echo "Usage: devcd [dir-hint]"
+        return 1
+    fi
+    local T=
+    if [[ $# -eq 0 || "$1" = '.' ]]; then
+        T="$HOME/src/fdo/mesa"
+    elif [ -d "$HOME/src/fdo/mesa-x/$1" ]; then
+        T="$HOME/src/fdo/mesa-x/$1"
+    else
+        local DIRS=($HOME/src/fdo/mesa-x/*"$1"*)
+        if [[ ${#DIRS[@]} -eq 1 && ! -d ${DIRS[0]} ]]; then
+           DIRS=()
+        fi
+        if [ ${#DIRS[@]} -eq 1 ]; then
+            T="${DIRS[0]}"
+        elif [ ${#DIRS[@]} -gt 1 ]; then
+            echo "Multiple options detected for $1"
+            for d in "${DIRS[@]}"; do
+                echo "  $d"
+            done
+            return 1
+        fi
+    fi
+
+    if [ -z "$T" ]; then
+        echo "Unable to find dev tree for $1"
+        return 1
+    fi
+
+    cd "$T"
+}
+
+alias devcd='mesa_change_directory'
